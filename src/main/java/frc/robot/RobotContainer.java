@@ -22,8 +22,6 @@ import frc.lib.SpikeController;
 import frc.lib.led.LEDController;
 import frc.lib.led.LEDPreset;
 import frc.robot.commands.SetFlywheelState;
-import frc.robot.commands.SetIntakeState;
-import frc.robot.commands.DeployIntake;
 import frc.robot.commands.RequestShootingForSeconds;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.drive.CommandSwerveDrivetrain;
@@ -33,7 +31,6 @@ import frc.robot.subsystems.targeting.Targeting;
 import frc.robot.subsystems.targeting.Targeting.Target;
 import frc.robot.subsystems.trigger.Trigger;
 import frc.robot.subsystems.turret.Turret;
-import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.vision.Vision;
 
 @SuppressWarnings("unused")
@@ -62,7 +59,6 @@ public class RobotContainer {
     public static CommandSwerveDrivetrain drive;
     private final Vision vision;
     private final Turret turret;
-    private final Intake intake;
     private final Trigger trigger;
     private final Shooter shooter;
     private final Targeting targeting;
@@ -75,14 +71,11 @@ public class RobotContainer {
         ledController = new LEDController(1);
         this.turret = new Turret();
         this.vision = new Vision(drive);
-        this.intake = new Intake();
         this.shooter = new Shooter();
         this.targeting = new Targeting();
         this.trigger = new Trigger(shooter, turret);
         this.findexer = new Findexer(trigger);
         
-        NamedCommands.registerCommand("enableIntake", new SetIntakeState(intake, true));
-        NamedCommands.registerCommand("disableIntake", new SetIntakeState(intake, false));
         NamedCommands.registerCommand("startFlywheel", new SetFlywheelState(shooter, true));
         NamedCommands.registerCommand("stopFlywheel", new SetFlywheelState(shooter, false));
         NamedCommands.registerCommand("requestShooting5S", new RequestShootingForSeconds(shooter, true, 5.0));
@@ -96,7 +89,6 @@ public class RobotContainer {
         NamedCommands.registerCommand("requestShooting15S", new RequestShootingForSeconds(shooter, true, 15.0));
         NamedCommands.registerCommand("requestShooting20S", new RequestShootingForSeconds(shooter, true, 20.0));
         NamedCommands.registerCommand("stopShooting", new RequestShootingForSeconds(shooter, false, 0.0));
-        NamedCommands.registerCommand("deployIntake", new DeployIntake(intake));
 
 
         autoChooser = drive.getAutoChooser();
@@ -132,7 +124,6 @@ public class RobotContainer {
 
     private void configureBindings() {
         setupSwerveBindings();
-        setupIntakeBindings();
         setupTargetingBindings();
         setupShooterBindings();
     }
@@ -193,11 +184,6 @@ public class RobotContainer {
         driverController.leftTrigger().whileTrue(drive.applyRequest(() -> brake));
     }
 
-    private void setupIntakeBindings() {
-        // toggle intake on A press
-        driverController.leftBumper().onTrue(intake.runOnce(intake::toggle));
-        driverController.povUp().onTrue(intake.runOnce(intake::switchDirection));
-    }
 
     private void setupTargetingBindings() {
         operatorController.y().onTrue(targeting.runOnce(() -> targeting.setTarget(Target.HUB)));
